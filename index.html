@@ -6021,7 +6021,35 @@ $('signupForm').addEventListener('submit',async ev=>{
 });
 
 async function invokePasswordRecovery(payload){const result=await db.functions.invoke('password-recovery',{body:payload});if(result.error){let detail='';try{const response=result.error.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();detail=body?.error||''}}catch(e){}throw new Error(detail||result.error.message||'داواکارییەکە سەرکەوتوو نەبوو.')}if(result.data?.error)throw new Error(result.data.error);return result.data;}
-$('forgotPassword').onclick=()=>{ $('recoveryForm').reset(); $('recoveryMsg').textContent=''; $('recoveryOrgField').style.display='none'; $('recoveryOrgName').required=false; $('recoveryAccountType').value=''; showAuthPanel('recovery'); };
+let recoveryRequestedUsername='';
+$('forgotPassword').onclick=()=>{
+ const prior=document.getElementById('usernameRecoveryModal');if(prior)prior.remove();
+ const overlay=document.createElement('div');overlay.id='usernameRecoveryModal';overlay.setAttribute('role','presentation');
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(12,24,42,.72);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+ const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','usernameRecoveryTitle');
+ dialog.style.cssText='width:min(460px,100%);background:#fff;color:#172b45;border-radius:16px;padding:24px;box-shadow:0 22px 65px rgba(0,0,0,.35);border-top:5px solid #176b78;text-align:right';
+ const title=document.createElement('h2');title.id='usernameRecoveryTitle';title.textContent='سەرپەرشتیاری گشتی';title.style.cssText='margin:0 0 10px;color:#173b60;font-size:20px';
+ const help=document.createElement('p');help.textContent='ناوی بەكارهێنەر بە دروستی بنووسە؛ دوای پشکنینی هەژمار، پەڕەی پێدانی کۆدی فریاکەوتن دەکرێتەوە.';help.style.cssText='font-size:13px;line-height:1.9;color:#53647a;margin:0 0 15px';
+ const field=document.createElement('div');field.className='field';
+ const label=document.createElement('label');label.textContent='ناوی بەکارهێنەر';label.htmlFor='recoveryUsernameInput';
+ const input=document.createElement('input');input.id='recoveryUsernameInput';input.type='text';input.autocomplete='username';input.maxLength=160;input.required=true;input.style.cssText='width:100%;padding:11px;border:1.5px solid #9aaabd;border-radius:8px;background:#f5f8fc;color:#17243a';
+ field.append(label,input);
+ const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:16px';
+ const submit=document.createElement('button');submit.type='button';submit.className='btn';submit.textContent='پێدانی کۆدی فریاکەوتن';submit.style.flex='1';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='btn gray';cancel.textContent='داخستن';
+ actions.append(submit,cancel);dialog.append(title,help,field,actions);overlay.append(dialog);document.body.append(overlay);
+ const close=()=>overlay.remove();cancel.onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit.click()}if(e.key==='Escape')close()});
+ submit.onclick=()=>{
+  const username=input.value.trim();if(!username){input.focus();input.setCustomValidity('تکایە ناوی بەکارهێنەر بنووسە.');input.reportValidity();input.setCustomValidity('');return;}
+  recoveryRequestedUsername=username;close();
+  $('recoveryForm').reset();$('recoveryMsg').textContent='';
+  $('recoveryOrgField').style.display='none';$('recoveryOrgName').required=false;$('recoveryAccountType').value='';
+  showAuthPanel('recovery');
+ };
+ input.focus();
+};
 $('recoveryAccountType').addEventListener('change',()=>{const isDepartment=$('recoveryAccountType').value==='department';$('recoveryOrgField').style.display=isDepartment?'':'none';$('recoveryOrgName').required=isDepartment;});
 $('recoveryCode').addEventListener('input',()=>{const field=$('recoveryCode');const start=field.selectionStart;const before=field.value;const normalized=normalizePasswordDigits(before).replace(/\s+/g,'').toUpperCase();if(before!==normalized){field.value=normalized;try{field.setSelectionRange(Math.min(start,normalized.length),Math.min(start,normalized.length));}catch(e){}}});
 $('recoveryForm').noValidate=true;
