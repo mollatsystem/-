@@ -6053,7 +6053,7 @@ $('forgotPassword').onclick=()=>{
   const token=makeRecoveryRequestToken();activeRecoveryRequestToken=token;recoveryRequestCancelled=false;
   try{
    await callRecoveryApproval({action:'request',username,request_token:token});
-   input.disabled=true;submit.style.display='none';status.textContent='داواکارییەکەت نێردرا. چاوەڕێی پشکنین و بڕیاری سەرپەرشتیاری گشتی بە...';
+   input.disabled=true;submit.style.display='none';cancel.disabled=true;overlay.onclick=null;status.textContent='داواکارییەکەت نێردرا. چاوەڕێی پشکنین و بڕیاری سەرپەرشتیاری گشتی بە...';
    while(!recoveryRequestCancelled&&activeRecoveryRequestToken===token){
     await new Promise(resolve=>setTimeout(resolve,3000));
     const result=await callRecoveryApproval({action:'status',request_token:token});
