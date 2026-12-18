@@ -6048,8 +6048,8 @@ $('forgotPassword').onclick=()=>{
  const adminOtp=document.createElement('input');adminOtp.type='text';adminOtp.inputMode='numeric';adminOtp.autocomplete='one-time-code';adminOtp.maxLength=6;adminOtp.placeholder='کۆدی ٦ ژمارەیی';adminOtp.dir='ltr';adminOtp.style.cssText=adminEmail.style.cssText+';margin-top:9px;letter-spacing:5px;text-align:center;font-weight:800';adminOtp.classList.add('hidden');
  const adminStatus=document.createElement('p');adminStatus.style.cssText='margin:8px 0 0;color:#fff;font-size:12px;line-height:1.8';adminStatus.setAttribute('role','status');
  const adminButton=document.createElement('button');adminButton.type='button';adminButton.className='btn';adminButton.textContent='سەرپەرشتیاری گشتی';adminButton.disabled=true;adminButton.style.cssText='width:100%;margin-top:10px;opacity:.55';
- const updateAdminButton=()=>{const ok=adminOtp.classList.contains('hidden')?adminEmail.checkValidity()&&adminEmail.value.trim().length>0:/^\\d{6}$/.test(adminOtp.value.trim());adminButton.disabled=!ok;adminButton.style.opacity=ok?'1':'.55';};
- adminEmail.addEventListener('input',updateAdminButton);adminOtp.addEventListener('input',()=>{adminOtp.value=adminOtp.value.replace(/\\D/g,'').slice(0,6);updateAdminButton();});
+ const updateAdminButton=()=>{const ok=adminOtp.classList.contains('hidden')?adminEmail.checkValidity()&&adminEmail.value.trim().length>0:/^\d{6}$/.test(adminOtp.value.trim());adminButton.disabled=!ok;adminButton.style.opacity=ok?'1':'.55';};
+ adminEmail.addEventListener('input',updateAdminButton);adminOtp.addEventListener('input',()=>{adminOtp.value=adminOtp.value.replace(/\D/g,'').slice(0,6);updateAdminButton();});
  adminButton.onclick=async()=>{
   adminButton.disabled=true;adminStatus.textContent='تکایە چاوەڕێ بکە...';
   try{
