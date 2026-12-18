@@ -6029,13 +6029,13 @@ $('forgotPassword').onclick=()=>{
  const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','usernameRecoveryTitle');
  dialog.style.cssText='width:min(460px,100%);background:linear-gradient(145deg,#142b45 0%,#1c4564 58%,#155b66 100%);color:#f4f8fc;border:1px solid #52748e;border-radius:16px;padding:24px;box-shadow:0 22px 65px rgba(0,0,0,.48);border-top:5px solid #43a6a2;text-align:right';
  const title=document.createElement('h2');title.id='usernameRecoveryTitle';title.textContent='سەرپەرشتیاری گشتی';title.style.cssText='margin:0 0 10px;color:#ffffff;font-size:20px;font-weight:800';
- const help=document.createElement('p');help.textContent='ناوی بەکارهێنەر یان ناوی فەرمانگە بنووسە؛ پاشان کۆدی فریاکەوتنی پێشتر وەرگیراو داخڵ بکە.';help.style.cssText='font-size:13px;line-height:1.9;color:#e0ebf4;margin:0 0 15px';
+ const help=document.createElement('p');help.textContent='ناوی بەکارهێنەر یان ناوی فەرمانگە بنووسە؛ ئەگەر کۆدی فریاکەوتنت لەلایەن سەرپەرشتیاری گشتی پێدراوە، لە پەڕەی دواتر داخڵی بکە. بۆ پاراستنی هەژمار، تەنها ناوی بەکارهێنەر بۆ دەرکردنی کۆد بەس نییە.';help.style.cssText='font-size:13px;line-height:1.9;color:#e0ebf4;margin:0 0 15px';
  const field=document.createElement('div');field.className='field';
  const label=document.createElement('label');label.textContent='ناوی بەکارهێنەر یان فەرمانگە';label.htmlFor='recoveryUsernameInput';label.style.cssText='display:block;margin-bottom:7px;color:#f1f6fb;font-weight:800';
  const input=document.createElement('input');input.id='recoveryUsernameInput';input.type='text';input.autocomplete='username';input.maxLength=160;input.required=true;input.style.cssText='width:100%;padding:11px;border:1.5px solid #7898b2;border-radius:8px;background:#e6eef6;color:#142b45';
  field.append(label,input);
  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:16px';
- const submit=document.createElement('button');submit.type='button';submit.className='btn';submit.textContent='پێدانی کۆدی فریاکەوتن';submit.style.flex='1';
+ const submit=document.createElement('button');submit.type='button';submit.className='btn';submit.textContent='بەردەوامبوون';submit.style.flex='1';
  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn gray';cancel.textContent='داخستن';
  actions.append(submit,cancel);dialog.append(title,help,field,actions);overlay.append(dialog);document.body.append(overlay);
  const close=()=>overlay.remove();cancel.onclick=close;
