@@ -6204,6 +6204,18 @@ $('recoveryBackToLogin').onclick=()=>{$('recoveryForm').reset();$('recoveryMsg')
 // Legacy email-session password reset handler removed; recovery now uses the secure recovery-code Edge Function.
 db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){showAuthPanel('recovery')}});
 
+const notifiedRecoveryRequestIds=new Set();
+function showRecoveryApprovalPopup(r){
+ const previous=document.getElementById('recoveryApprovalPopup');if(previous)previous.remove();
+ const overlay=document.createElement('div');overlay.id='recoveryApprovalPopup';overlay.style.cssText='position:fixed!important;inset:0!important;z-index:2147483647!important;background:rgba(8,20,35,.78)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:18px!important;direction:rtl!important';
+ const dialog=document.createElement('section');dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-modal','true');dialog.style.cssText='width:min(540px,100%)!important;max-height:85vh!important;overflow:auto!important;background:#fff!important;color:#17334e!important;border-radius:16px!important;border-top:6px solid #2563eb!important;padding:24px!important;box-shadow:0 24px 75px rgba(0,0,0,.45)!important;text-align:right!important';
+ const heading=document.createElement('h2');heading.textContent=r.username;heading.style.cssText='margin:0 0 14px!important;color:#173b60!important;font-size:21px!important';
+ const message=document.createElement('p');message.textContent='داواکاری بەکارهێنەر! داواکارم لە بەڕێزتان، بفەرموون بە ڕێگەپێدانم بۆ چوونەژوورەوەی سیستەمی مۆڵەت، لەبەر ئەوەی وشەی نهێنیم لەبیرچووە.';message.style.cssText='line-height:2.1!important;font-size:16px!important;font-weight:700!important;margin:0 0 20px!important;white-space:pre-wrap!important';
+ const actions=document.createElement('div');actions.style.cssText='display:flex!important;gap:10px!important;flex-wrap:wrap!important';
+ const yes=document.createElement('button');yes.type='button';yes.className='btn';yes.textContent='ڕێگەپێدان';yes.dataset.recoveryDecision='approve';yes.dataset.requestId=r.id;
+ const no=document.createElement('button');no.type='button';no.className='btn gray';no.textContent='ڕێگەپێنەدان';no.dataset.recoveryDecision='deny';no.dataset.requestId=r.id;
+ actions.append(yes,no);dialog.append(heading,message,actions);overlay.append(dialog);document.body.append(overlay);
+}
 async function refreshRecoveryApprovalRequests(){
  const panel=$('recoveryApprovalPanel'),list=$('recoveryApprovalList');if(!panel||!list||CURRENT_PROFILE?.role!=='super_admin')return;
  try{
@@ -6211,6 +6223,9 @@ async function refreshRecoveryApprovalRequests(){
   if(error)throw error;
   if(!data?.length){list.innerHTML='<p class="muted">هیچ داواکارییەکی چاوەڕوانکراو نییە.</p>';return;}
   list.innerHTML=data.map(r=>'<article style="background:#fff;border:1px solid #b8c9d9;border-radius:10px;padding:12px;margin:10px 0;color:#17334e"><h3 style="margin:0 0 8px">'+esc(r.username)+'</h3><p style="margin:0 0 10px;font-size:13px">داواکاری بۆ گەڕاندنەوەی وشەی نهێنی</p><p style="margin:0 0 10px">داواکارم لە بەڕێزتان، بفەرموون بە ڕێگەپێدانم بۆ چوونەژوورەوەی سیستەمی مۆڵەت، لەبەر ئەوەی وشەی نهێنیم لەبیرچووە.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-recovery-decision="approve" data-request-id="'+esc(r.id)+'">ڕێگەپێدان</button><button class="btn gray" data-recovery-decision="deny" data-request-id="'+esc(r.id)+'">ڕێگەپێنەدان</button></div></article>').join('');
+  const unseen=data.find(r=>!notifiedRecoveryRequestIds.has(r.id));
+  if(unseen&&!document.getElementById('recoveryApprovalPopup')){notifiedRecoveryRequestIds.add(unseen.id);showRecoveryApprovalPopup(unseen);}
+  data.forEach(r=>notifiedRecoveryRequestIds.add(r.id));
  }catch(e){list.textContent='هەڵە لە بارکردنی داواکارییەکان: '+(e.message||String(e));}
 }
 if(!$('recoveryApprovalPanel')){
