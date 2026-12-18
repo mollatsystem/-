@@ -6027,12 +6027,12 @@ $('forgotPassword').onclick=()=>{
  const overlay=document.createElement('div');overlay.id='usernameRecoveryModal';overlay.setAttribute('role','presentation');
  overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(12,24,42,.72);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
  const dialog=document.createElement('section');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','usernameRecoveryTitle');
- dialog.style.cssText='width:min(460px,100%);background:#fff;color:#172b45;border-radius:16px;padding:24px;box-shadow:0 22px 65px rgba(0,0,0,.35);border-top:5px solid #176b78;text-align:right';
- const title=document.createElement('h2');title.id='usernameRecoveryTitle';title.textContent='سەرپەرشتیاری گشتی';title.style.cssText='margin:0 0 10px;color:#173b60;font-size:20px';
- const help=document.createElement('p');help.textContent='ناوی بەكارهێنەر بە دروستی بنووسە؛ دوای پشکنینی هەژمار، پەڕەی پێدانی کۆدی فریاکەوتن دەکرێتەوە.';help.style.cssText='font-size:13px;line-height:1.9;color:#53647a;margin:0 0 15px';
+ dialog.style.cssText='width:min(460px,100%);background:linear-gradient(145deg,#142b45 0%,#1c4564 58%,#155b66 100%);color:#f4f8fc;border:1px solid #52748e;border-radius:16px;padding:24px;box-shadow:0 22px 65px rgba(0,0,0,.48);border-top:5px solid #43a6a2;text-align:right';
+ const title=document.createElement('h2');title.id='usernameRecoveryTitle';title.textContent='سەرپەرشتیاری گشتی';title.style.cssText='margin:0 0 10px;color:#ffffff;font-size:20px;font-weight:800';
+ const help=document.createElement('p');help.textContent='ناوی بەكارهێنەر بە دروستی بنووسە؛ دوای پشکنینی هەژمار، پەڕەی پێدانی کۆدی فریاکەوتن دەکرێتەوە.';help.style.cssText='font-size:13px;line-height:1.9;color:#e0ebf4;margin:0 0 15px';
  const field=document.createElement('div');field.className='field';
- const label=document.createElement('label');label.textContent='ناوی بەکارهێنەر';label.htmlFor='recoveryUsernameInput';
- const input=document.createElement('input');input.id='recoveryUsernameInput';input.type='text';input.autocomplete='username';input.maxLength=160;input.required=true;input.style.cssText='width:100%;padding:11px;border:1.5px solid #9aaabd;border-radius:8px;background:#f5f8fc;color:#17243a';
+ const label=document.createElement('label');label.textContent='ناوی بەکارهێنەر';label.htmlFor='recoveryUsernameInput';label.style.cssText='display:block;margin-bottom:7px;color:#f1f6fb;font-weight:800';
+ const input=document.createElement('input');input.id='recoveryUsernameInput';input.type='text';input.autocomplete='username';input.maxLength=160;input.required=true;input.style.cssText='width:100%;padding:11px;border:1.5px solid #7898b2;border-radius:8px;background:#e6eef6;color:#142b45';
  field.append(label,input);
  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:16px';
  const submit=document.createElement('button');submit.type='button';submit.className='btn';submit.textContent='پێدانی کۆدی فریاکەوتن';submit.style.flex='1';
