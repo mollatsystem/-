@@ -6043,28 +6043,23 @@ $('forgotPassword').onclick=()=>{
  const input=document.createElement('input');input.id='recoveryUsernameInput';input.type='text';input.autocomplete='username';input.maxLength=160;input.required=true;input.style.cssText='width:100%;padding:11px;border:1.5px solid #7898b2;border-radius:8px;background:#e6eef6;color:#142b45';field.append(label,input);
  const status=document.createElement('p');status.style.cssText='font-size:13px;line-height:1.8;color:#fff;margin:12px 0 0';status.setAttribute('role','status');
  const adminBox=document.createElement('div');adminBox.style.cssText='margin-top:18px;padding:14px;border:1px solid #66849b;border-radius:12px;background:rgba(255,255,255,.07)';
- const adminTitle=document.createElement('h3');adminTitle.textContent='سەرپەرشتیاری گشتی';adminTitle.style.cssText='margin:0 0 8px;color:#fff;font-size:15px';
- const adminHelp=document.createElement('p');adminHelp.textContent='کۆدی فریاکەوتنی ٦ ژمارەیی کە پێشتر لە ناو هەژماری سەرپەرشتیاری گشتی دروستت کردووە بنووسە.';adminHelp.style.cssText='margin:0 0 9px;color:#e0ebf4;font-size:12px;line-height:1.8';
- const adminCode=document.createElement('input');adminCode.type='text';adminCode.inputMode='numeric';adminCode.autocomplete='one-time-code';adminCode.maxLength=6;adminCode.placeholder='کۆدی فریاکەوتنی ٦ ژمارەیی';adminCode.dir='ltr';adminCode.style.cssText='width:100%;padding:11px;border:1.5px solid #7898b2;border-radius:8px;background:#e6eef6;color:#142b45;direction:ltr;text-align:center;letter-spacing:6px;font-weight:800';
- const adminStatus=document.createElement('p');adminStatus.style.cssText='margin:8px 0 0;color:#fff;font-size:12px;line-height:1.8';adminStatus.setAttribute('role','status');
- const adminButton=document.createElement('button');adminButton.type='button';adminButton.className='btn';adminButton.textContent='پشتڕاستکردنەوە و چوونەژوورەوە';adminButton.disabled=true;adminButton.style.cssText='width:100%;margin-top:10px;opacity:.55';
- const updateAdminButton=()=>{const ok=/^\d{6}$/.test(adminCode.value.trim());adminButton.disabled=!ok;adminButton.style.opacity=ok?'1':'.55';};
- adminCode.addEventListener('input',()=>{adminCode.value=adminCode.value.replace(/\D/g,'').slice(0,6);updateAdminButton();});
- adminButton.onclick=async()=>{
-  adminButton.disabled=true;adminStatus.textContent='تکایە چاوەڕێ بکە...';
-  try{
-   const {data,error}=await db.functions.invoke('password-recovery',{body:{action:'exchange_super_admin_emergency',recovery_code:adminCode.value.trim()}});
-   if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.session?.access_token||!data?.session?.refresh_token)throw new Error('دانیشتنی چوونەژوورەوە وەرنەگیرا.');
-   const {data:sessionData,error:setError}=await db.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
-   if(setError||!sessionData?.session)throw new Error(setError?.message||'دانیشتنی هەژمار پاشەکەوت نەکرا.');
-   sessionStorage.setItem('mollatForcePasswordChange','1');recoveryRequestCancelled=true;overlay.remove();isPasswordRecoveryFlow=false;
-   await enter(sessionData.session);
-   const panel=document.getElementById('changePasswordPanel');if(panel){panel.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('signedInNewPassword')?.focus({preventScroll:true});}
-   showAdminMessageModal('success','پشتڕاستکردنەوە سەرکەوتوو بوو. چوویتە ژوورەوەی هەژماری سەرپەرشتیاری گشتی؛ تکایە ووشەی نهێنی نوێ دابنێ.');
-  }catch(error){adminStatus.textContent=error?.message||'کۆدی فریاکەوتن دروست نییە یان بەسەرچووە.';adminButton.disabled=false;updateAdminButton();}
- };
- adminBox.append(adminTitle,adminHelp,adminCode,adminButton,adminStatus);
- const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:16px';
+  const adminTitle=document.createElement('h3');adminTitle.textContent='سەرپەرشتیاری گشتی';adminTitle.style.cssText='margin:0 0 8px;color:#fff;font-size:15px';
+  const adminHelp=document.createElement('p');adminHelp.textContent='ئیمەیلی هەژماری سەرپەرشتیاری گشتی بنووسە؛ دوای پشتڕاستکردنەوە، لە پەڕەی دواتر کۆدی فریاکەوتن پیشان دەدرێت.';adminHelp.style.cssText='margin:0 0 9px;color:#e0ebf4;font-size:12px;line-height:1.8';
+  const adminEmail=document.createElement('input');adminEmail.type='email';adminEmail.inputMode='email';adminEmail.autocomplete='email';adminEmail.maxLength=254;adminEmail.placeholder='ئیمەیلی سەرپەرشتیاری گشتی';adminEmail.dir='ltr';adminEmail.style.cssText='width:100%;padding:11px;border:1.5px solid #7898b2;border-radius:8px;background:#e6eef6;color:#142b45;direction:ltr;text-align:left';
+  const adminStatus=document.createElement('p');adminStatus.style.cssText='margin:8px 0 0;color:#fff;font-size:12px;line-height:1.8';adminStatus.setAttribute('role','status');
+  const adminButton=document.createElement('button');adminButton.type='button';adminButton.className='btn';adminButton.textContent='پێدانی کۆدی فریاکەوتن';adminButton.style.cssText='width:100%;margin-top:10px';
+  adminButton.onclick=async()=>{
+   const email=adminEmail.value.trim();if(!email){adminEmail.focus();adminStatus.textContent='تکایە ئیمەیلی سەرپەرشتیاری گشتی بنووسە.';return;}
+   adminButton.disabled=true;adminStatus.textContent='ئیمەیلەکە پشتڕاست دەکرێتەوە...';
+   try{
+    const {data,error}=await db.functions.invoke('password-recovery',{body:{action:'issue_super_admin_emergency_by_email',email}});
+    if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.recovery_code)throw new Error('کۆدی فریاکەوتن وەرنەگیرا.');
+    recoveryRequestCancelled=true;overlay.remove();
+    showRecoveryCodeWithCopy('کۆدی فریاکەوتنی سەرپەرشتیاری گشتی دروستکرا. کۆدەکە ٣٠ ڕۆژ بەردەوامە و تەنها یەکجار بەکاردێت؛ لە شوێنێکی پارێزراو هەڵیبگرە.',data.recovery_code);
+   }catch(error){adminStatus.textContent=error?.message||'ئیمەیلەکە پشتڕاست نەکرایەوە.';adminButton.disabled=false;}
+  };
+  adminBox.append(adminTitle,adminHelp,adminEmail,adminButton,adminStatus);
+const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:16px';
  const submit=document.createElement('button');submit.type='button';submit.className='btn';submit.textContent='پێدانی داواکاری';submit.style.flex='1';
  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn gray';cancel.textContent='داخستن';
  actions.append(submit,cancel);dialog.append(title,help,field,status,actions,adminBox);overlay.append(dialog);document.body.append(overlay);
