@@ -6045,11 +6045,11 @@ $('forgotPassword').onclick=()=>{
  const adminTitle=document.createElement('h3');adminTitle.textContent='سەرپەرشتیاری گشتی';adminTitle.style.cssText='margin:0 0 8px;color:#fff;font-size:15px';
  const adminHelp=document.createElement('p');adminHelp.textContent='تەنها بۆ هەژماری سەرپەرشتیاری گشتی؛ ئیمەیلی هەژمارەکەت بنووسە.';adminHelp.style.cssText='margin:0 0 9px;color:#e0ebf4;font-size:12px;line-height:1.8';
  const adminEmail=document.createElement('input');adminEmail.type='email';adminEmail.autocomplete='email';adminEmail.placeholder='ئیمەیلی سەرپەرشتیاری گشتی';adminEmail.dir='ltr';adminEmail.style.cssText='width:100%;padding:11px;border:1.5px solid #7898b2;border-radius:8px;background:#e6eef6;color:#142b45;direction:ltr;text-align:left';
- const adminOtp=document.createElement('input');adminOtp.type='text';adminOtp.inputMode='numeric';adminOtp.autocomplete='one-time-code';adminOtp.maxLength=8;adminOtp.placeholder='کۆدی پشتڕاستکردنەوە';adminOtp.dir='ltr';adminOtp.style.cssText=adminEmail.style.cssText+';margin-top:9px;letter-spacing:5px;text-align:center;font-weight:800';adminOtp.classList.add('hidden');
+ const adminOtp=document.createElement('input');adminOtp.type='text';adminOtp.inputMode='numeric';adminOtp.autocomplete='one-time-code';adminOtp.maxLength=6;adminOtp.placeholder='کۆدی فریاکەوتنی ئیمەیڵ';adminOtp.dir='ltr';adminOtp.style.cssText=adminEmail.style.cssText+';margin-top:9px;letter-spacing:5px;text-align:center;font-weight:800';adminOtp.classList.add('hidden');
  const adminStatus=document.createElement('p');adminStatus.style.cssText='margin:8px 0 0;color:#fff;font-size:12px;line-height:1.8';adminStatus.setAttribute('role','status');
  const adminButton=document.createElement('button');adminButton.type='button';adminButton.className='btn';adminButton.textContent='سەرپەرشتیاری گشتی';adminButton.disabled=true;adminButton.style.cssText='width:100%;margin-top:10px;opacity:.55';
- const updateAdminButton=()=>{const ok=adminOtp.classList.contains('hidden')?adminEmail.checkValidity()&&adminEmail.value.trim().length>0:/^(?:\d{6}|\d{8})$/.test(adminOtp.value.trim());adminButton.disabled=!ok;adminButton.style.opacity=ok?'1':'.55';};
- adminEmail.addEventListener('input',updateAdminButton);adminOtp.addEventListener('input',()=>{adminOtp.value=adminOtp.value.replace(/\D/g,'').slice(0,8);updateAdminButton();});
+ const updateAdminButton=()=>{const ok=adminOtp.classList.contains('hidden')?adminEmail.checkValidity()&&adminEmail.value.trim().length>0:/^\d{6}$/.test(adminOtp.value.trim());adminButton.disabled=!ok;adminButton.style.opacity=ok?'1':'.55';};
+ adminEmail.addEventListener('input',updateAdminButton);adminOtp.addEventListener('input',()=>{adminOtp.value=adminOtp.value.replace(/\D/g,'').slice(0,6);updateAdminButton();});
  adminButton.onclick=async()=>{
   adminButton.disabled=true;adminStatus.textContent='تکایە چاوەڕێ بکە...';
   try{
@@ -6058,7 +6058,7 @@ $('forgotPassword').onclick=()=>{
     const {data,error}=await db.functions.invoke('password-recovery',{body:{action:'request_super_admin_otp',email}});
     if(error)throw error;if(data?.error)throw new Error(data.error);
     adminEmail.disabled=true;adminOtp.classList.remove('hidden');adminButton.textContent='پشتڕاستکردنەوە و چوونەژوورەوە';
-    adminStatus.textContent='ئەگەر ئیمەیلەکە هی هەژماری سەرپەرشتیاری گشتی بێت، کۆدی پشتڕاستکردنەوە بۆی نێردراوە. کۆدەکە تەنها یەکجار بەکاردێت.';
+    adminStatus.textContent='ئەگەر ئیمەیلەکە هی هەژماری سەرپەرشتیاری گشتی بێت، کۆدی فریاکەوتنی یەکجارە بۆی نێردراوە. کۆدەکە تەنها یەکجار بەکاردێت.';
     adminOtp.focus();updateAdminButton();
    }else{
     const email=adminEmail.value.trim().toLowerCase(),token=adminOtp.value.trim();
