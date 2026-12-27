@@ -5267,7 +5267,7 @@ async function renderOfficeStatistics(){
  if(!body)return;
  body.innerHTML='<tr><td colspan="4">بارکردنی ئامارەکان...</td></tr>';
  try{
-  const result=await db.from('organizations').select('id,name').order('name',{ascending:true});
+  const result=await db.from('organizations').select('id,name,created_at').neq('name','بەڕێوەبەرایەتی گشتی').order('created_at',{ascending:true});
   if(result.error)throw result.error;
   const offices=(result.data||[]).filter(x=>x&&x.id);
   const totals={leave:0,permission:0,long:0};
