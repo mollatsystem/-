@@ -4831,9 +4831,20 @@ function smRenderMonitor(data){
   const allDepartmentsBytes=departmentRows.reduce((total,department)=>total+Number(department.estimated_bytes||0),0);
   const allDepartmentsRecords=departmentRows.reduce((total,department)=>total+Number(department.record_count||0),0);
   const allDepartmentsPct=dbLimit?allDepartmentsBytes/dbLimit*100:0;
+  // Keep the summary totals unchanged; sort only the department table to match registered-department creation order.
+  const departmentDisplayRows=[...departmentRows];
+  const registeredDepartmentOrder=new Map((window.ADMIN_ORGANIZATIONS||[]).map((org,index)=>[String(org.id),index]));
+  const registeredDepartmentNameOrder=new Map((window.ADMIN_ORGANIZATIONS||[]).map((org,index)=>[String(org.name||'').trim().toLocaleLowerCase(),index]));
+  const departmentOrderOf=row=>{
+   const id=String(row.organization_id||row.id||'');
+   if(id&&registeredDepartmentOrder.has(id))return registeredDepartmentOrder.get(id);
+   const name=String(row.name||'').trim().toLocaleLowerCase();
+   return registeredDepartmentNameOrder.has(name)?registeredDepartmentNameOrder.get(name):Number.MAX_SAFE_INTEGER;
+  };
+  departmentDisplayRows.sort((a,b)=>departmentOrderOf(a)-departmentOrderOf(b));
   html+='<div class="sm-card"><h3>داتای هەژماری سەرجەم فەرمانگەکان</h3><div class="sm-departments-summary"><div class="sm-department-count"><div class="sm-department-count-title">فەرمانگە</div><div class="sm-department-count-number">'+departmentRows.length.toLocaleString('en-US')+'</div></div><div class="sm-departments-data"><div class="sm-value">'+smFormatBytes(allDepartmentsBytes)+'</div><div class="sm-sub">'+allDepartmentsRecords.toLocaleString('en-US')+' تۆمار — کۆی خەمڵاندنی داتای هەموو فەرمانگەکان</div></div></div><div class="sm-sub">لە کۆی سنووری گشتی '+smFormatBytes(dbLimit)+'</div>'+smSignalMarkup(allDepartmentsPct)+'</div>';
   html+='</div><div class="panel"><h2 style="color:#000!important">قەبارەی داتای هەر فەرمانگە</h2><p class="muted" style="color:#000!important">ژمارەکان خەمڵێنراوی تۆمارەکانن و بە بەراورد لەگەڵ سنووری گشتیی پرۆژە نیشان دراون.</p><div class="sm-table-wrap"><table><thead><tr><th>فەرمانگە</th><th>ژمارەی تۆمار</th><th>قەبارەی خەمڵێنراو</th><th>فایلەکان</th><th>بەکارهێنان</th></tr></thead><tbody>';
-  for(const o of (data.departments||[])){
+  for(const o of departmentDisplayRows){
    const pct=Number(o.database_percent||0),level=pct>=95?'critical':pct>=85?'danger':pct>=70?'warning':'';
    html+='<tr><td>'+esc(o.name||'فەرمانگە')+'</td><td>'+Number(o.record_count||0).toLocaleString('en-US')+'</td><td>'+smFormatBytes(o.estimated_bytes)+'</td><td>'+Number(o.file_count||0).toLocaleString('en-US')+' — '+smFormatBytes(o.file_bytes)+'</td><td><div class="sm-bar"><span class="'+level+'" style="width:'+Math.min(100,pct)+'%"></span></div><div class="sm-percent">'+pct.toFixed(1)+'%</div></td></tr>';
   }
